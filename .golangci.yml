@@ -21,26 +21,26 @@ linters:
       # depguard v2 matches imports by prefix; a trailing "$" means exact match.
       # File globs are matched against absolute paths, hence the leading "**/".
       rules:
+        # Third-party modules and the other layers stay out of core. Tests are exempt.
         core-imports:
           list-mode: strict
           files:
             - "**/internal/core/**"
+            - "!$test"
           allow:
-            - context
-            - errors
-            - time
-            - fmt
-            - strconv
-            - strings
-            - sync
-            - github.com/toqn/go-template/api
-            - github.com/toqn/go-template/internal/ports$
-        adapters-imports:
+            - $gostd
+            - github.com/toqn/go-template/internal/core
+        # Kept apart from core-imports, where $gostd would override these entries.
+        core-no-io:
+          list-mode: lax
           files:
-            - "**/internal/adapters/**"
+            - "**/internal/core/**"
+            - "!$test"
           deny:
-            - pkg: github.com/toqn/go-template/internal/core
-              desc: adapters must not depend on core
+            - pkg: net/http
+              desc: HTTP belongs in transport or adapters, not core
+            - pkg: database/sql
+              desc: storage belongs in adapters, not core
         transport-imports:
           files:
             - "**/internal/transport/**"

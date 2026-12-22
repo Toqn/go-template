@@ -8,14 +8,14 @@ A minimal Go HTTP service skeleton using a ports-and-adapters layout.
 | ---------------------- | ----------------------------------------------------------------------- |
 | `cmd/api`              | Entrypoint and composition root: wires config, logging, adapters, HTTP. |
 | `api/v1`               | Public wire types (request/response bodies).                            |
-| `internal/core`        | Business rules. May import only selected stdlib, `api/...`, `internal/ports`. |
-| `internal/ports`       | Interfaces consumed by core and implemented by adapters.                |
-| `internal/adapters`    | Implementations of ports (DBs, queues, external APIs). Must not import core. |
+| `internal/core`        | Domain types, business rules, and the interfaces they need. May import only stdlib (not `net/http` or `database/sql`) and other core packages. |
+| `internal/adapters`    | Implementations of core's interfaces (DBs, queues, external APIs).      |
 | `internal/transport`   | Inbound transports (HTTP handlers, gRPC, ...). Must not import adapters. |
 | `internal/platform`    | Cross-cutting plumbing: config, logging, tracing.                       |
 | `internal/testkit`     | Shared test helpers and fakes.                                          |
 
-The import rules are enforced by `depguard` in `.golangci.yml`.
+The import rules are enforced by `depguard` in `.golangci.yml`. Tests in
+`internal/core` are exempt.
 
 ## Configuration
 
