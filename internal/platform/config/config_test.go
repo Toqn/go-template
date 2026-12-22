@@ -20,7 +20,7 @@ func TestLoadDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	want := Config{Stage: Dev, HTTPAddr: ":8080", LogLevel: "info", ShutdownTimeout: 5 * time.Second}
+	want := Config{Stage: Dev, HTTPAddr: ":8080", LogLevel: "info", ShutdownTimeout: 20 * time.Second}
 	if c != want {
 		t.Fatalf("got %+v, want %+v", c, want)
 	}

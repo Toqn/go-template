@@ -44,7 +44,7 @@ func run() error {
 		Handler:           requestLogger(routes()),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
-		WriteTimeout:      15 * time.Second,
+		WriteTimeout:      15 * time.Second, // keep below the SHUTDOWN_TIMEOUT default
 		IdleTimeout:       60 * time.Second,
 		// By default net/http reports its errors at info level, which hides
 		// them when LOG_LEVEL is warn or error.

@@ -24,7 +24,7 @@ The import rules are enforced by `depguard` in `.golangci.yml`.
 | `APP_ENV`          | `dev`   | `dev`, `test`, `prod`          |
 | `HTTP_ADDR`        | `:8080` | any `host:port`                |
 | `LOG_LEVEL`        | `info`  | `debug`, `info`, `warn`, `error` (case-insensitive) |
-| `SHUTDOWN_TIMEOUT` | `5s`    | Go duration, e.g. `10s`        |
+| `SHUTDOWN_TIMEOUT` | `20s`   | Go duration, e.g. `25s`. Keep it above the 15s write timeout so in-flight requests can finish. |
 
 ## Make targets
 
