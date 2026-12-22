@@ -11,6 +11,16 @@ GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$
 .PHONY: all
 all: fmt lint test build
 
+# Run once after creating a repository from this template:
+#   make init MODULE=github.com/acme/billing
+.PHONY: init
+init:
+	@test -n "$(MODULE)" || { echo "usage: make init MODULE=github.com/acme/billing" >&2; exit 1; }
+	@old="$$(GOWORK=off go list -m)" && go mod edit -module "$(MODULE)" && \
+	grep -rlF --include='*.go' --include=.golangci.yml "$$old" . | \
+		OLD="$$old" NEW="$(MODULE)" xargs perl -pi -e 's{\Q$$ENV{OLD}\E}{$$ENV{NEW}}g'
+	@go build ./... && echo "Module renamed to $(MODULE)"
+
 .PHONY: fmt
 fmt:
 	go fmt ./...
@@ -20,8 +30,15 @@ fmt:
 tidy:
 	go mod tidy
 
+# The import rules name the module path. If it is stale they match nothing and
+# lint would pass regardless, so fail loudly instead.
+.PHONY: check-lint-config
+check-lint-config:
+	@module="$$(GOWORK=off go list -m)"; grep -qF "$$module/" .golangci.yml || { \
+		echo ".golangci.yml has import rules for another module; change them to $$module" >&2; exit 1; }
+
 .PHONY: lint
-lint:
+lint: check-lint-config
 	$(GOLANGCI_LINT) run ./...
 
 .PHONY: test

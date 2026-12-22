@@ -34,6 +34,9 @@ jobs:
       - name: Verify go.mod/go.sum are tidy
         run: go mod tidy -diff
 
+      - name: Verify the import rules match this module
+        run: make check-lint-config
+
       - name: Lint
         uses: golangci/golangci-lint-action@v8
         with:

@@ -2,6 +2,18 @@
 
 A minimal Go HTTP service skeleton using a ports-and-adapters layout.
 
+## Using this template
+
+Create a repository from the template, then rename the module:
+
+```bash
+make init MODULE=github.com/acme/billing
+```
+
+This updates `go.mod`, the imports, and the import rules in `.golangci.yml`. If
+you rename some other way, update `.golangci.yml` too: `make lint` and CI fail
+until it matches.
+
 ## Layout
 
 | Path                   | Purpose                                                                 |
