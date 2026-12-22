@@ -24,7 +24,7 @@ type Config struct {
 	Stage           Stage
 	HTTPAddr        string        // e.g., ":8080"
 	LogLevel        string        // "debug"|"info"|"warn"|"error"
-	ShutdownTimeout time.Duration // graceful shutdown deadline
+	ShutdownTimeout time.Duration // graceful shutdown deadline; keep above the server's WriteTimeout
 
 	// Add adapter-specific settings below
 	// e.g., for a database, message broker, external API, etc.
@@ -33,7 +33,7 @@ type Config struct {
 // Load reads the configuration from environment variables, applying defaults,
 // and validates it.
 func Load() (Config, error) {
-	shutdown, err := time.ParseDuration(getenv("SHUTDOWN_TIMEOUT", "5s"))
+	shutdown, err := time.ParseDuration(getenv("SHUTDOWN_TIMEOUT", "20s"))
 	if err != nil {
 		return Config{}, fmt.Errorf("SHUTDOWN_TIMEOUT: %w", err)
 	}

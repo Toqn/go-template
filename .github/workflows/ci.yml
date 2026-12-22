@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read # only-new-issues reads the PR diff
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -35,11 +34,13 @@ jobs:
       - name: Verify go.mod/go.sum are tidy
         run: go mod tidy -diff
 
+      - name: Verify the import rules match this module
+        run: make check-lint-config
+
       - name: Lint
         uses: golangci/golangci-lint-action@v8
         with:
-          version: v2.5.0 # keep in sync with Makefile
-          only-new-issues: true
+          version: v2.16.0 # keep in sync with Makefile
 
       - name: Unit tests
         run: |

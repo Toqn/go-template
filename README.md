@@ -2,20 +2,32 @@
 
 A minimal Go HTTP service skeleton using a ports-and-adapters layout.
 
+## Using this template
+
+Create a repository from the template, then rename the module:
+
+```bash
+make init MODULE=github.com/acme/billing
+```
+
+This updates `go.mod`, the imports, and the import rules in `.golangci.yml`. If
+you rename some other way, update `.golangci.yml` too: `make lint` and CI fail
+until it matches.
+
 ## Layout
 
 | Path                   | Purpose                                                                 |
 | ---------------------- | ----------------------------------------------------------------------- |
 | `cmd/api`              | Entrypoint and composition root: wires config, logging, adapters, HTTP. |
 | `api/v1`               | Public wire types (request/response bodies).                            |
-| `internal/core`        | Business rules. May import only selected stdlib, `api/...`, `internal/ports`. |
-| `internal/ports`       | Interfaces consumed by core and implemented by adapters.                |
-| `internal/adapters`    | Implementations of ports (DBs, queues, external APIs). Must not import core. |
+| `internal/core`        | Domain types, business rules, and the interfaces they need. May import only stdlib (not `net/http` or `database/sql`) and other core packages. |
+| `internal/adapters`    | Implementations of core's interfaces (DBs, queues, external APIs).      |
 | `internal/transport`   | Inbound transports (HTTP handlers, gRPC, ...). Must not import adapters. |
 | `internal/platform`    | Cross-cutting plumbing: config, logging, tracing.                       |
 | `internal/testkit`     | Shared test helpers and fakes.                                          |
 
-The import rules are enforced by `depguard` in `.golangci.yml`.
+The import rules are enforced by `depguard` in `.golangci.yml`. Tests in
+`internal/core` are exempt.
 
 ## Configuration
 
@@ -24,7 +36,7 @@ The import rules are enforced by `depguard` in `.golangci.yml`.
 | `APP_ENV`          | `dev`   | `dev`, `test`, `prod`          |
 | `HTTP_ADDR`        | `:8080` | any `host:port`                |
 | `LOG_LEVEL`        | `info`  | `debug`, `info`, `warn`, `error` (case-insensitive) |
-| `SHUTDOWN_TIMEOUT` | `5s`    | Go duration, e.g. `10s`        |
+| `SHUTDOWN_TIMEOUT` | `20s`   | Go duration, e.g. `25s`. Keep it above the 15s write timeout so in-flight requests can finish. |
 
 ## Make targets
 

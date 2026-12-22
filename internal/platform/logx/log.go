@@ -3,14 +3,13 @@
 package logx
 
 import (
+	"io"
 	"log/slog"
-	"os"
 	"strings"
-	"time"
 )
 
-// New returns a structured JSON logger with level from string.
-func New(level string) *slog.Logger {
+// New returns a structured JSON logger writing to w, with level from string.
+func New(w io.Writer, level string) *slog.Logger {
 	var lv slog.Level
 	switch strings.ToLower(level) {
 	case "debug":
@@ -22,20 +21,7 @@ func New(level string) *slog.Logger {
 	default:
 		lv = slog.LevelInfo
 	}
-	h := slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
-		Level:     lv,
-		AddSource: false,
-		ReplaceAttr: func(_ []string, a slog.Attr) slog.Attr {
-			// shorten time to RFC3339 without monotonic junk
-			if a.Key == slog.TimeKey {
-				if t := a.Value.Time(); !t.IsZero() {
-					a.Value = slog.StringValue(t.UTC().Format(time.RFC3339Nano))
-				}
-			}
-			return a
-		},
-	})
-	return slog.New(h)
+	return slog.New(slog.NewJSONHandler(w, &slog.HandlerOptions{Level: lv}))
 }
 
 // SetDefault wires this logger as the process-wide default.
