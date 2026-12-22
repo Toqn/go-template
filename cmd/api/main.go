@@ -35,7 +35,7 @@ func run() error {
 		return fmt.Errorf("config: %w", err)
 	}
 
-	logger := logx.New(cfg.LogLevel)
+	logger := logx.New(os.Stdout, cfg.LogLevel)
 	logx.SetDefault(logger)
 
 	srv := &http.Server{
